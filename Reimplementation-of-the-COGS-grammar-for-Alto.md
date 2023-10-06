@@ -74,3 +74,38 @@ VP_passive -> r423(AUX, V_trans_omissible_pp)
 [english] *(?1, ?2)  
 [semantics] auxpass(?2, ?1)
 ```
+### Parsing
+
+You can use Alto to parse a whole corpus of English sentences and produce meaning representations. This may be useful for building a test suite of sentences with their desired meanings.
+
+To this end, write an [unannotated Alto corpus](https://github.com/coli-saar/alto/wiki/Corpora) that contains your input sentences. An example corpus is [available in this repository](https://github.com/coli-saar/cogs-generator-alto/blob/main/test-inputs.txt).
+
+You can then batch parse this corpus as follows:
+
+```
+java -cp <alto-all.jar> de.up.ling.irtg.script.ParsingEvaluator -g <grammar.irtg> -I english -O semantics=cogs --no-derivations <corpus.txt>
+```
+
+The command line says that:
+
+- the grammar (-g) is in the file `<grammar.irtg>` (replace with your actual grammar filename)
+- the input corpus is `test-inputs.txt`
+- we are reading input from the interpretation "english" (look at test-inputs.txt to see that it only contains lines for "english")
+- we are printing output on the "semantics" interpretation using the "cogs" output codec, which does the COGS-specific postprocessing
+- we only care about the "semantics" interpretation, not the derivation trees
+- we are printing into the default file "out.txt"; you can specify a different output file with the "-o" parameter.
+
+You can then compare the contents of out.txt against the gold output. For instance,
+
+```
+grep -cFwf out.txt gold-outputs.txt
+```
+
+will determine the number of lines in `out.txt` that are identical to their corresponding lines in `gold-outputs.txt` ([source](https://stackoverflow.com/questions/25283335/counting-equal-lines-in-two-files
+)). You can use this to easily compute exact match.
+
+
+### Corpus generation
+
+See [here](https://github.com/coli-saar/alto/wiki/Generating-a-COGS-corpus) for an explanation of how to generate a new random corpus from a grammar.
+
